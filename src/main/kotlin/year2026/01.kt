@@ -1,11 +1,11 @@
 package year2026
 
-fun main(){
+fun main() {
     //part1()
     part2()
 }
 
-fun part1() {
+private fun part1() {
     val lines = readFileLines("01.txt")
 
     val groupedList = lines.groupingBy { it }
@@ -18,7 +18,7 @@ fun part1() {
     println(groupedList[0].first.toInt() * groupedList[1].first.toInt() * groupedList[2].first.toInt())
 }
 
-fun part2() {
+private fun part2() {
     val lines = readFileLines("01.txt")
 
     val groupedList = lines.groupingBy { it }
