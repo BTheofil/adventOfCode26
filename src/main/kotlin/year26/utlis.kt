@@ -1,4 +1,4 @@
-package year2026
+package year26
 
 import kotlin.io.path.Path
 import kotlin.io.path.readLines

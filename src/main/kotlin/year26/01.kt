@@ -1,4 +1,4 @@
-package year2026
+package year26
 
 fun main() {
     //part1()
