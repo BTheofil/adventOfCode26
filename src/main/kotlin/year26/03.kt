@@ -1,7 +1,8 @@
 package year26
 
 fun main() {
-    part1()
+    //part1()
+    part2()
 }
 
 data class Tree(
@@ -48,3 +49,39 @@ private fun part1() {
 
     print(parks.size)
 }
+
+private fun part2() {
+    val trees = mutableListOf<Tree>()
+
+    readFileLines("03.txt").forEachIndexed { y, line ->
+        line.forEachIndexed { x, ch ->
+            if (ch == '#') {
+                trees.add(Tree(x = x, y = y))
+            }
+        }
+    }
+
+    val maxX = trees.maxOf { it.x }
+    val maxY = trees.maxOf { it.y }
+
+    val treeSet = trees.toHashSet()
+    var parksCount = 0
+
+    trees.forEach { currentTree ->
+
+        for (dx in 1..maxX) {
+            for (dy in 0..maxY) {
+
+                if (Tree(currentTree.x + dx, currentTree.y + dy) in treeSet &&
+                    Tree(currentTree.x - dy, currentTree.y + dx) in treeSet &&
+                    Tree(currentTree.x + dx - dy, currentTree.y + dy + dx) in treeSet
+                ) {
+                    parksCount++
+                }
+            }
+        }
+    }
+
+    println(parksCount)
+}
+
