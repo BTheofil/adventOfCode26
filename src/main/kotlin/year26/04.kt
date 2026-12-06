@@ -1,7 +1,10 @@
 package year26
 
+import kotlin.collections.forEach
+
 fun main() {
-    part1()
+    //part1()
+    part2()
 }
 
 private fun part1() {
@@ -40,4 +43,15 @@ private fun isValidLength(barcode: String, p: Int): Boolean {
     }
 
     return true
+}
+
+private fun part2() {
+    var longCode = ""
+
+    readFileLines("04.txt").forEach { codePart ->
+        longCode += codePart
+    }
+
+    val repeatBlock = (1..longCode.length).first { isValidLength(barcode = longCode, p = it) }
+    println(repeatBlock)
 }
