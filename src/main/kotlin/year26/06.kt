@@ -1,11 +1,14 @@
 package year26
 
-fun main() {
-    part1()
-}
+data class Light(
+    val id: Int,
+    val x: Int,
+    val y: Int
+)
 
-private fun part1() {
+fun main() {
     val lights = mutableMapOf<Int, Set<Int>>()
+
     readFileLines("06.txt").forEach { line ->
         val parts = line.split('-')
         val connections = parts[1].split(',')
@@ -32,12 +35,20 @@ private fun part1() {
         }
     }
 
+    part1(lights)
+}
+
+private fun part1(lights: Map<Int, Set<Int>>) {
     var changeLights = lights.toMap()
     while (changeLights.size != 1) {
         changeLights = findAllOutsider(changeLights)
     }
 
     println(changeLights.keys)
+}
+
+private fun part2(lights: Map<Int, Set<Int>>) {
+
 }
 
 private fun findAllOutsider(remainingLights: Map<Int, Set<Int>>): Map<Int, Set<Int>> {
