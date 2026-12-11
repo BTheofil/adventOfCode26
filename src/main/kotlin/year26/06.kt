@@ -35,7 +35,8 @@ fun main() {
         }
     }
 
-    part1(lights)
+    //part1(lights)
+    part2(lights)
 }
 
 private fun part1(lights: Map<Int, Set<Int>>) {
@@ -47,8 +48,65 @@ private fun part1(lights: Map<Int, Set<Int>>) {
     println(changeLights.keys)
 }
 
-private fun part2(lights: Map<Int, Set<Int>>) {
+private fun part2(originalLights: Map<Int, Set<Int>>) {
+    val corners = originalLights.filter { it.value.size == 2 }
 
+    val rows = mutableSetOf<Light>()
+
+    val startCorner = corners.keys.first()
+    var x = 0
+    var y = 0
+    rows.add(Light(startCorner, x, y))
+
+    var currentLight = startCorner
+
+    //menjünk végig az első soron mert még nincs ismert
+    var isOtherCorner = false
+    while (!isOtherCorner) {
+        val neighbours = originalLights[currentLight]!!
+
+        for (possibleNextLight in neighbours) {
+            if (originalLights[possibleNextLight]!!.size == 3 &&
+                possibleNextLight !in rows.map { it.id }
+            ) {
+                currentLight = possibleNextLight
+                x++
+                rows.add(Light(currentLight, x, y))
+                break
+            }
+            if (originalLights[possibleNextLight]!!.size == 2 &&
+                possibleNextLight !in rows.map { it.id }
+            ) {
+                currentLight = possibleNextLight
+                x++
+                rows.add(Light(currentLight, x, y))
+                isOtherCorner = true
+                break
+            }
+        }
+    }
+
+    y++
+    x = 0
+
+    //csak azokat keressük meg ahol még nem ismert a Light ez pontosan csak 1db lesz
+    while (rows.size < originalLights.size) {
+        val lightAbove = rows.find { it.x == x && it.y == y - 1 }
+        if (lightAbove == null) {
+            y++
+            x = 0
+            continue
+        }
+
+        originalLights[lightAbove.id]!!.forEach { connection ->
+            if (connection !in rows.map { it.id }) {
+                rows.add(Light(connection, x, y))
+                x++
+            }
+        }
+    }
+
+    println(rows)
 }
 
 private fun findAllOutsider(remainingLights: Map<Int, Set<Int>>): Map<Int, Set<Int>> {
