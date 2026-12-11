@@ -106,7 +106,25 @@ private fun part2(originalLights: Map<Int, Set<Int>>) {
         }
     }
 
-    println(rows)
+    //kordináta számitás
+    val one = rows.find { it.id == 1 }
+    val two = rows.find { it.id == 2 }
+    val three = rows.find { it.id == 3 }
+
+    val otherOne = Light(1, 47,30)
+    val otherTwo = Light(2, 29,59)
+    val otherThree = Light(3, 56,35)
+
+    val target = rows.find { it.id == 2026 }
+
+    // 1 -> 2026
+    val dx = target!!.x - one!!.x
+    val dy = target.y - one.y
+
+    val solutionX = otherOne.x - dx
+    val solutionY = otherOne.y + dy
+
+    println("X - $solutionX Y - $solutionY")
 }
 
 private fun findAllOutsider(remainingLights: Map<Int, Set<Int>>): Map<Int, Set<Int>> {
