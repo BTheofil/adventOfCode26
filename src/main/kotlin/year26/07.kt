@@ -4,27 +4,27 @@ fun main() {
     part1()
 }
 
-data class Instruction(
-    val mainPoint: String,
-    val detail: Detail
-)
-
 sealed interface Detail {
     data class Exactly(val x: Int, val y: Int) : Detail
     data class From(val where: String, val x: Int, val y: Int) : Detail
     data class Between(val pointA: String, val pointB: String) : Detail
 }
 
-private fun part1() {
-    val instructions = mutableListOf<Instruction>()
+data class Point(
+    val x: Int,
+    val y: Int
+)
 
-    readFileLines("07-test.txt").forEach { line ->
+private val instructions = mutableMapOf<String, Detail>()
+
+private fun part1() {
+    readFileLines("07.txt").forEach { line ->
         val parts = line.split("is")
-        val info = parts[0]
+        val info = parts[0].trim()
 
         val detail = when (parts[1].drop(1).first()) {
             'a' -> {
-                val cords = parts[1].dropWhile { !it.isDigit() }.split(",")
+                val cords = parts[1].replace(" at ", "").split(",")
                 Detail.Exactly(x = cords[0].toInt(), y = cords[1].toInt())
             }
 
@@ -47,13 +47,30 @@ private fun part1() {
             }
         }
 
-        instructions.add(
-            Instruction(
-                mainPoint = info,
-                detail = detail
-            )
-        )
+        instructions[info] = detail
     }
 
-    println(instructions)
+    println(calculatePoint("SHOVEL"))
 }
+
+private fun calculatePoint(pointName: String): Point =
+    when (val detail = instructions[pointName]!!) {
+        is Detail.Between -> {
+            val pointA = calculatePoint(detail.pointA)
+            val pointB = calculatePoint(detail.pointB)
+            Point(
+                x = (pointA.x + pointB.x) / 2 ,
+                y = (pointA.y + pointB.y) / 2 ,
+            )
+        }
+
+        is Detail.Exactly -> Point(detail.x, detail.y)
+
+        is Detail.From -> {
+            val point = calculatePoint(detail.where)
+            Point(
+                x = detail.x + (point.x),
+                y = detail.y + (point.y),
+            )
+        }
+    }
