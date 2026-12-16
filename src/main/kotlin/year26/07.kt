@@ -1,23 +1,6 @@
 package year26
 
 fun main() {
-    part1()
-}
-
-sealed interface Detail {
-    data class Exactly(val x: Int, val y: Int) : Detail
-    data class From(val where: String, val x: Int, val y: Int) : Detail
-    data class Between(val pointA: String, val pointB: String) : Detail
-}
-
-data class Point(
-    val x: Int,
-    val y: Int
-)
-
-private val instructions = mutableMapOf<String, Detail>()
-
-private fun part1() {
     readFileLines("07.txt").forEach { line ->
         val parts = line.split("is")
         val info = parts[0].trim()
@@ -50,7 +33,31 @@ private fun part1() {
         instructions[info] = detail
     }
 
+    part1()
+    part2()
+}
+
+sealed interface Detail {
+    data class Exactly(val x: Int, val y: Int) : Detail
+    data class From(val where: String, val x: Int, val y: Int) : Detail
+    data class Between(val pointA: String, val pointB: String) : Detail
+}
+
+data class Point(
+    val x: Int,
+    val y: Int
+)
+
+private val instructions = mutableMapOf<String, Detail>()
+
+private fun part1() =
     println(calculatePoint("SHOVEL"))
+
+private fun part2() {
+    val pointName = "X"
+    if (instructions[pointName] == null) {
+
+    }
 }
 
 private fun calculatePoint(pointName: String): Point =
@@ -59,8 +66,8 @@ private fun calculatePoint(pointName: String): Point =
             val pointA = calculatePoint(detail.pointA)
             val pointB = calculatePoint(detail.pointB)
             Point(
-                x = (pointA.x + pointB.x) / 2 ,
-                y = (pointA.y + pointB.y) / 2 ,
+                x = (pointA.x + pointB.x) / 2,
+                y = (pointA.y + pointB.y) / 2,
             )
         }
 
