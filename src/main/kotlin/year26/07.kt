@@ -30,7 +30,7 @@ fun main() {
             }
         }
 
-        instructions[info] = detail
+        instructions.add(Pair(info, detail))
     }
 
     part1()
@@ -48,20 +48,121 @@ data class Point(
     val y: Int
 )
 
-private val instructions = mutableMapOf<String, Detail>()
+private val instructions = mutableListOf<Pair<String, Detail>>()
+private val knownPoints = mutableMapOf<String, Point>()
 
 private fun part1() =
     println(calculatePoint("SHOVEL"))
 
 private fun part2() {
-    val pointName = "X"
-    if (instructions[pointName] == null) {
+    val allExactly = instructions.filter { it.second is Detail.Exactly }.map {
+        it.first to Point(
+            x = (it.second as Detail.Exactly).x,
+            y = (it.second as Detail.Exactly).y,
+        )
+    }
+    knownPoints += allExactly
 
+    while (true) {
+        val knownPointsSizeBefore = knownPoints.size
+        calculateFromTypes()
+        calculateBetweenTypes()
+        if (knownPoints.size == knownPointsSizeBefore) break
+    }
+
+    println(knownPoints["X"])
+}
+
+private fun calculateFromTypes() {
+    val whereMissing = instructions.filter { (name, detail) ->
+        detail is Detail.From &&
+                !knownPoints.keys.contains(detail.where) &&
+                knownPoints.keys.contains(name)
+    }
+
+    whereMissing.forEach { (name, detail) ->
+        val knownPoint = knownPoints[name]!!
+        val fromDetail = (detail as Detail.From)
+
+        knownPoints[fromDetail.where] = Point(
+            x = knownPoint.x - fromDetail.x,
+            y = knownPoint.y - fromDetail.y
+        )
+    }
+
+    val nameMissing = instructions.filter { (name, detail) ->
+        detail is Detail.From &&
+                !knownPoints.keys.contains(name) &&
+                knownPoints.keys.contains(detail.where)
+    }
+
+    nameMissing.forEach { (name, detail) ->
+        val fromDetail = (detail as Detail.From)
+        val knownPoint = knownPoints[fromDetail.where]!!
+
+        knownPoints[name] = Point(
+            x = knownPoint.x + fromDetail.x,
+            y = knownPoint.y + fromDetail.y
+        )
+    }
+}
+
+private fun calculateBetweenTypes() {
+    val nameMissing = instructions.filter { (name, detail) ->
+        detail is Detail.Between &&
+                !knownPoints.containsKey(name) &&
+                knownPoints.containsKey(detail.pointA) &&
+                knownPoints.containsKey(detail.pointB)
+    }
+
+    nameMissing.forEach { (name, detail) ->
+        val betweenType = (detail as Detail.Between)
+        val knownPointA = knownPoints[betweenType.pointA]!!
+        val knownPointB = knownPoints[betweenType.pointB]!!
+
+        knownPoints[name] = Point(
+            x = (knownPointA.x + knownPointB.x) / 2,
+            y = (knownPointA.y + knownPointB.y) / 2,
+        )
+    }
+
+    val pointAMissing = instructions.filter { (name, detail) ->
+        detail is Detail.Between &&
+                !knownPoints.containsKey(detail.pointA) &&
+                knownPoints.containsKey(name) &&
+                knownPoints.containsKey(detail.pointB)
+    }
+    val pointBMissing = instructions.filter { (name, detail) ->
+        detail is Detail.Between &&
+                !knownPoints.containsKey(detail.pointB) &&
+                knownPoints.containsKey(name) &&
+                knownPoints.containsKey(detail.pointA)
+    }
+
+    pointAMissing.forEach { (name, detail) ->
+        val betweenType = (detail as Detail.Between)
+        val knownName = knownPoints[name]!!
+        val knownPointB = knownPoints[betweenType.pointB]!!
+
+        knownPoints[betweenType.pointA] = Point(
+            x = 2 * knownName.x - knownPointB.x,
+            y = 2 * knownName.y - knownPointB.y,
+        )
+    }
+    pointBMissing.forEach { (name, detail) ->
+        val betweenType = (detail as Detail.Between)
+        val knownName = knownPoints[name]!!
+        val knownPointA = knownPoints[betweenType.pointA]!!
+
+        knownPoints[betweenType.pointB] = Point(
+            x = 2 * knownName.x - knownPointA.x,
+            y = 2 * knownName.y - knownPointA.y,
+        )
     }
 }
 
 private fun calculatePoint(pointName: String): Point =
-    when (val detail = instructions[pointName]!!) {
+    when (val detail = instructions.find { it.first == pointName }!!.second) {
         is Detail.Between -> {
             val pointA = calculatePoint(detail.pointA)
             val pointB = calculatePoint(detail.pointB)
