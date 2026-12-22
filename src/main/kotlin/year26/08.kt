@@ -29,11 +29,6 @@ private fun part1() {
     println(sol)
 }
 
-data class SeedCharInfo(
-    val ch: Char,
-    val position: Long
-)
-
 private fun part2() {
     val seed = "hgvrmpqj"
     val passwordStart = 1557 + 100000000000000
